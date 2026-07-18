@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Titipin — Ekosistem Jastip & Layanan Kampus</title>
+<meta name="description" content="Cari bantuan tugas, jastip makanan favorit luar kampus, atau sewa tenaga mahasiswa lainnya dalam satu wadah." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="grain"></div>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand">
+      <span class="brand-mark">T·</span>
+      <span class="brand-name">Titipin</span>
+    </div>
+    <div class="topbar-actions">
+      <span class="live-pill"><span class="dot"></span> <span id="liveCount">–</span> listing aktif</span>
+      <button class="btn btn-primary" id="openCreateBtn">+ Buat Listing</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div class="hero-ticket">
+      <div class="ticket-row eyebrow">TITIPIN.CAMPUS · TERBIT HARI INI</div>
+      <h1 class="hero-title">Butuh dijastipin,<br>ditemenin, atau dikerjain?</h1>
+      <p class="hero-sub">Satu papan pengumuman digital buat semua transaksi anak kampus — jastip makanan, bantuan tugas, sampai sewa jasa mahasiswa lain. Tempel kebutuhanmu, atau ambil kerjaannya.</p>
+      <div class="hero-cta">
+        <button class="btn btn-primary btn-lg" id="heroCreateBtn">Pasang Listing Gratis</button>
+        <a href="#papan" class="btn btn-ghost btn-lg">Lihat Papan →</a>
+      </div>
+      <div class="hero-stats" id="heroStats">
+        <div class="stat"><span class="stat-num" data-stat="jastip">0</span><span class="stat-label">Jastip</span></div>
+        <div class="stat"><span class="stat-num" data-stat="tugas">0</span><span class="stat-label">Bantuan Tugas</span></div>
+        <div class="stat"><span class="stat-num" data-stat="sewa">0</span><span class="stat-label">Sewa Jasa</span></div>
+      </div>
+    </div>
+    <div class="hero-tape tape-1"></div>
+    <div class="hero-tape tape-2"></div>
+  </section>
+
+  <section id="papan" class="board">
+    <div class="board-head">
+      <div class="tabs" id="categoryTabs">
+        <button class="tab is-active" data-category="semua">Semua</button>
+        <button class="tab" data-category="jastip">🥡 Jastip</button>
+        <button class="tab" data-category="tugas">📚 Bantuan Tugas</button>
+        <button class="tab" data-category="sewa">🛠️ Sewa Jasa</button>
+      </div>
+      <div class="board-controls">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16Zm10 2-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input type="text" id="searchInput" placeholder="Cari listing, lokasi, atau nama..." />
+        </div>
+        <select id="statusFilter" class="select">
+          <option value="">Semua status</option>
+          <option value="buka">Buka</option>
+          <option value="penuh">Penuh</option>
+          <option value="tutup">Tutup</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="listingGrid" class="grid"></div>
+
+    <div id="emptyState" class="empty-state hidden">
+      <div class="empty-ticket">
+        <p class="empty-title">Papan masih kosong di sini.</p>
+        <p class="empty-sub">Belum ada listing yang cocok. Coba ubah pencarian, atau jadi yang pertama nempel.</p>
+        <button class="btn btn-primary" id="emptyCreateBtn">+ Buat Listing</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <span>Titipin © 2026 — dibangun mahasiswa, buat mahasiswa.</span>
+    <span class="footer-sub">Data tersimpan di server lokal Golang kamu.</span>
+  </div>
+</footer>
+
+<!-- Modal: Create / Edit -->
+<div class="modal-overlay hidden" id="modalOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h2 id="modalTitle">Tempel Listing Baru</h2>
+      <button class="modal-close" id="modalCloseBtn" aria-label="Tutup">✕</button>
+    </div>
+    <form id="listingForm" class="modal-body">
+      <input type="hidden" id="fieldId" />
+
+      <div class="field-row">
+        <label>Kategori</label>
+        <div class="radio-pills" id="categoryPills">
+          <button type="button" class="pill" data-value="jastip">🥡 Jastip</button>
+          <button type="button" class="pill" data-value="tugas">📚 Bantuan Tugas</button>
+          <button type="button" class="pill" data-value="sewa">🛠️ Sewa Jasa</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="fieldTitle">Judul listing</label>
+        <input id="fieldTitle" maxlength="120" placeholder="Cth: Jastip Bakso Bakar Bang Jaya" required />
+      </div>
+
+      <div class="field">
+        <label for="fieldDescription">Deskripsi</label>
+        <textarea id="fieldDescription" rows="3" placeholder="Ceritain detailnya: apa yang ditawarin, syarat, atau catatan penting."></textarea>
+      </div>
+
+      <div class="field-grid">
+        <div class="field">
+          <label for="fieldPrice">Harga (Rp)</label>
+          <input id="fieldPrice" type="number" min="0" step="500" placeholder="15000" />
+        </div>
+        <div class="field">
+          <label for="fieldUnit">Satuan</label>
+          <input id="fieldUnit" placeholder="/porsi, /jam, flat" />
+        </div>
+      </div>
+
+      <div class="field-grid">
+        <div class="field">
+          <label for="fieldLocation">Lokasi</label>
+          <input id="fieldLocation" placeholder="Gerbang Barat, Remote, dll" />
+        </div>
+        <div class="field">
+          <label for="fieldDeadline">Deadline (opsional)</label>
+          <input id="fieldDeadline" placeholder="24 Jul 2026" />
+        </div>
+      </div>
+
+      <div class="field-grid">
+        <div class="field">
+          <label for="fieldProvider">Nama kamu</label>
+          <input id="fieldProvider" placeholder="Nadia · Ilmu Komunikasi" required />
+        </div>
+        <div class="field">
+          <label for="fieldContact">Kontak</label>
+          <input id="fieldContact" placeholder="wa.me/62..." required />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <label>Status</label>
+        <div class="radio-pills" id="statusPills">
+          <button type="button" class="pill" data-value="buka">Buka</button>
+          <button type="button" class="pill" data-value="penuh">Penuh</button>
+          <button type="button" class="pill" data-value="tutup">Tutup</button>
+        </div>
+      </div>
+
+      <p class="form-error hidden" id="formError"></p>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="cancelBtn">Batal</button>
+        <button type="submit" class="btn btn-primary" id="submitBtn">Tempel Listing</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Confirm delete -->
+<div class="modal-overlay hidden" id="confirmOverlay">
+  <div class="modal modal-sm">
+    <div class="modal-head">
+      <h2>Hapus listing ini?</h2>
+    </div>
+    <div class="modal-body">
+      <p class="confirm-text">Tindakan ini nggak bisa dibatalin. Listing bakal hilang dari papan selamanya.</p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="confirmCancelBtn">Batal</button>
+        <button class="btn btn-danger" id="confirmDeleteBtn">Hapus</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toastStack"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
